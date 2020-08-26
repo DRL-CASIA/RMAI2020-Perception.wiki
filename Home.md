@@ -208,9 +208,135 @@ $$
 表中的剪枝yolov3-boosting-1模型是进行1次残差模块剪枝1次卷积通道剪枝的结果；剪枝yolov3-boosting-2s模型是进行了1次残差模块剪枝2次卷积通道剪枝的结果。
 
 
-模型运行效果：
+#### 4 模型运行效果：
 
 <center class="half">
     <img src="https://github.com/DRL-CASIA/Perception/blob/master/images/yolo/0820_00_00_21-00_00_34.gif" width="45%"/>
     <img src="https://github.com/DRL-CASIA/Perception/blob/master/images/yolo/0820_test_5 00_00_21-00_00_34.gif" width="45%"/>
 </center>
+
+### Robot分类模型
+#### 1 分类算法流程
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/robot/分类流程图.png" width="55%" align=middle />
+
+图中给出了车体颜色标号6分类模型的流程框架。车体颜色标号分类模型实现了对红1车、红2车、蓝1车、蓝2车、灰1车以及灰2车的有效划分。车体颜色标号分类模型根据YOLO检测模型，判断是否可以检测出装甲板，如果检测到装甲板，则以装甲板目标框信息作为输入，进入卷积分类网络1，实现车体颜色标号的分类预测；如果YOLO检测模型无法检测到装甲板，则以车体目标框信息作为输入，进入卷积分类网络2，实现车体颜色标号的分类预测。
+
+#### 2 分类网络模型介绍
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/robot/分类网络1.png" width="55%" align=middle />
+
+图中给出了以装甲板目标框信息作为输入的卷积分类网络1，其为6层网络结构，由2层卷积和4层全连接层构成。其中，两个卷积层的卷积核，大小为3*3，步长为1。激活函数使用ReLu，池化层采用最大池化，大小为3*3，步长为3。
+
+与上图网络模型相类似，下面给出了以车体目标框信息作为输入的卷积分类网络2，该网络中卷积层的卷积核，大小为5*5。
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/robot/分类网络2.png" width="55%" align=middle />
+
+#### 3 分类结果
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/robot/分类结果.png" width="55%" align=middle />
+
+图中分别给出了以车体目标框信息和装甲板目标信息作为输入的分类预测准确率结果。通过图示信息可以得出，卷积分类网络1和卷积分类网络2较好地实现了对车体颜色标号6分类的有效划分。
+
+#### 4 运行效果图
+
+### 位置获取
+#### 灯条检测及距离解算
+##### 1 算法流程图
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/position/灯条检测流程.PNG" width="55%" align=middle />
+
+灯条识别采用传统图像处理方法，先通过YOLO算法得到装甲板的大致范围，如果YOLO无法识别出装甲板采用车体框进行灯条检测。通过颜色空间变换，膨胀腐蚀得到灯条轮廓。判断轮廓形状，大小，是否平行，相对距离，得到一组最符合条件的灯条对。最后通过外接矩形拟合灯条框并通过SolvePnP得到灯条中心点世界坐标。
+
+##### 2 位置解算推导
+首先通过SolvePnP以及图像中二维码的四点世界坐标以及像素对应坐标解算出相机坐标系和世界坐标系的相对外参，$Rcam$，$Tcam$。有对应关系：$Pc=Rcam*Po+Tcam$。其中Pc为相机坐标系的点值，Po为世界坐标系的点值。
+
+通过灯条检测算法识别出的灯条对四角点像素坐标，以及以灯条对中心点为原点的世界坐标，用SolvePnP算法可以得到灯条对中心点相对相机的外参，根据公式：$Pc=R*Po+T，Po=0$，灯条对中心点的相机坐标系坐标为$Pc=T$。
+
+最后将灯条对中心点的相机坐标系坐标代入Pc=Rcam*Po+Tcam，可得灯条对中心点的世界坐标为Po=R’*(T-Tcam)。
+
+##### 3 运行效果图
+
+#### 距离预测
+##### 1 算法流程
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/position/mlp结构.PNG" width="70%" align=middle />
+
+从 Yolo 检测到的 Robot box 中提取 (x, y, w, h), 其中 (x, y) 为 box 下界中心点位置，(w, h)为 box 的侧向装甲板由于遮挡等原因，某侧灯条只能检测到一部分，造成装甲板检测框变形，从而引起距离在侧对装甲板时估计不准。我们可以利用神经网络来拟合相机坐标系到世界坐标系的转换矩阵，如图所示，从 Yolo 检测到的 Robot box 中提取 (x, y, w, h), 其中 (x, y)选择为 box 下界中心点位置，是因为选择正中心会受到车体远近box大小问题影响，模型为一个三层的 MLP 结构，将图像坐标映射为实际坐标，这种方法依赖于yolo检测bounding box的精度。
+
+##### 2 预测结果
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/position/mlp_error.PNG" width="55%" align=middle />
+
+MLP方法整体拟合的很好，方差很小，但是神经网络的输出不如解算方法稳定，会在某些点产生奇异值（超出边界）。
+
+##### 3 运行效果图
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/position/mlp_效果.gif" width="55%" align=middle />
+
+#### 位置融合
+
+解算方法的预测值都分布在真值附近，不会出现突变，但是在距离远的时候误差会随之增大；而MLP方法分布比较集中，大部分情况下预测准确，但奇异值的存在使得它的整体误差要比解算方法大，因此针对两种方法的优劣性进行融合。我们选择在未产生奇异值时相信MLP方法，在产生奇异值时相信解算方法。
+
+##### 1 融合结果
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/position/fuse_error.PNG" width="55%" align=middle />
+
+从图中可以看出，两种方法融合后的结果去除了奇异值的影响，融合误差均小于两种方法，最后计算二维平面的L2误差为0.30。
+
+##### 2 运行效果图
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/position/fuse效果.gif" width="55%" align=middle />
+
+### 姿态估计
+#### 1 算法流程
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/pose/位姿流程图.png" width="55%" align=middle />
+
+上图给出了车体位姿估计分类模型的流程框架。该网络模型以车体目标框信息以及世界坐标系下的（x,y）坐标作为输入，实现了车体角度分类预测。该模型将角度范围（0度～180度）平均划分为8份，作为8个类别。以左侧哨兵为例，将在左侧哨兵视角下的车体目标框信息及其世界坐标系下的（x,y）坐标输入到卷积角度分类网络1中，实现角度分类。同理，将右侧哨兵视角下的车体目标框信息以及世界坐标系下的（x,y）坐标输入到卷积角度分类网络2中，实现角度分类。
+ 
+#### 2 算法原理
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/pose/位姿原理.png" width="55%" align=middle />
+
+图中给出了位姿估计算法的原理结构图。为了减小同一角度下，因距离不同造成哨兵分类错误的情况，该方法将车体在世界坐标系下的角度转换为在相机坐标系下的角度。分类网络将分类对象转换为哨兵-车体中心的连线与车体方向的夹角，尽可能保证同一角度不同位置的车体，在哨兵视角下角度相似，提高了卷积网络的分类成功率。
+
+#### 3 网络模型介绍
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/pose/位姿网络.png" width="55%" align=middle />
+
+图中给出了左、右哨兵视角的位姿估计网络模型结构图，该模型由6层结构构成，其中包含两个卷积层以及四个全连接层。其中，两个卷积层的卷积核，大小为3*3，步长为1。激活函数使用ReLu，池化层采用最大池化，大小为3*3，步长为3。
+
+#### 4 位姿结果
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/pose/位姿结果.png" width="55%" align=middle />
+
+图中给出了左、右哨兵视角的位姿估计准确率。通过图示信息可以得出，通过将世界坐标系下的角度转换为相机坐标系下的角度，位姿估计模型有效地实现了角度的8分类。
+
+#### 5 运行效果图
+
+### 基于卡尔曼的多传感器融合
+#### 1 算法流程
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/kalman/流程.PNG" width="55%" align=middle />
+
+定位模块有多个输入来源，包括两个己方机器人的雷达传感器和两个哨兵的相机传感器，我们通过卡尔曼滤波来对传感器数据进行融合，因为不同传感器的过程噪声矩阵和测量噪声矩阵不同，我们会根据传感器的来源设置相应的矩阵，来更新同一个状态空间。在工程环境中，不同传感器的检测时间基本是不对齐的，而预测的目标是同一个，我们可以通过这种方法增加检测的频率。
+
+#### 2 传感器数据
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/kalman/data.PNG" width="55%" align=middle />
+
+哨兵以鸟瞰视角观察敌我双方的机器人，且为固定状态，误差相对较小，我们以x方向和y方向误差均为0.2的噪声来构造符合高斯分布的哨兵测量数据，以10%的概率丢失目标。而机器人感知数据相比哨兵增加了更多的不确定性，因为它本身在运动，且视线受障碍物遮挡，不能纵观全局，因此把误差范围设为0.5，且以40%的概率丢失目标。
+
+#### 3 传感器融合结果
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/kalman/error.png" width="55%" align=middle />
+
+从图中可以看出不同传感器的测量数据不规则的分布在真值周围，通过卡尔曼滤波融合定位系统可以寻找到一条轨迹，与真值有较高的吻合度，滤波后的结果较为平滑且无明显的滞后。
+
+
+
+
+
+
+
