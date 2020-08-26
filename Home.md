@@ -240,6 +240,9 @@ $$
 
 #### 4 运行效果图
 
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/robot/运行效果.gif" width="55%" align=middle />
+
+
 ### 位置获取
 #### 灯条检测及距离解算
 ##### 1 算法流程图
@@ -256,6 +259,8 @@ $$
 最后将灯条对中心点的相机坐标系坐标代入Pc=Rcam*Po+Tcam，可得灯条对中心点的世界坐标为Po=R’*(T-Tcam)。
 
 ##### 3 运行效果图
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/position/cal_效果.gif" width="55%" align=middle />
 
 #### 距离预测
 ##### 1 算法流程
@@ -314,6 +319,9 @@ MLP方法整体拟合的很好，方差很小，但是神经网络的输出不�
 图中给出了左、右哨兵视角的位姿估计准确率。通过图示信息可以得出，通过将世界坐标系下的角度转换为相机坐标系下的角度，位姿估计模型有效地实现了角度的8分类。
 
 #### 5 运行效果图
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/pose/运行效果.gif" width="55%" align=middle />
+
 
 ### 基于卡尔曼的多传感器融合
 #### 1 算法流程
