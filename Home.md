@@ -140,7 +140,7 @@ return ![](http://latex.codecogs.com/svg.latex?{X_t})
 
 基于yolov3-boosting算法的检测流程：
 
-<p align="center"><img src="./images/snap01711..jpg" width="95%" align=middle />
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/yolo/snap01711..jpg" width="95%" align=middle />
 
 优化后的yolov3-boosting是在原始yolov3模型的基础上进行残差块和卷积通道剪枝得到的，剪枝后的模型在保证原有精度的情况下，具有更少的计算量和更快的前向推理速度。在yolov3模型中，anchor框的预测机制是：与真值IOU最大的单个anchor框参与预测；而此在剪枝过程中借鉴了yolov4中anchor的处理方式：大于一定IOU阈值的anchor框都参与预测。这样做可以保证剪枝前稀疏训练的精度，进而保证剪枝过程中对应剪枝部分判断的准确性。得到剪枝模型后，该模型可以输出每帧图片的机器人和装甲板检测框坐标，并进行配对。
 
@@ -148,17 +148,19 @@ return ![](http://latex.codecogs.com/svg.latex?{X_t})
 
 如图所示，Yolov3模型的剪枝位置分为残差模块剪枝和卷积通道剪枝。
 
-   <p align="center"><img src="./images/snap01714..jpg" width="38%" align=middle />
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/yolo/snap01714..jpg" width="38%" align=middle />
 
 剪枝的流程是先进行残差模块剪枝，再进行迭代式的卷积通道剪枝。两个位置的剪枝步骤均是针对性的稀疏训练→剪枝→微调。
 
- <p align="center"><img src="./images/snap01713..jpg" width="60%" align=middle />
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/yolo/snap01713..jpg" width="60%" align=middle />
 
 
 
 ##### 2.1 残差模块剪枝的具体流程
 
- 残差模块剪枝的具体流程如下：<img src="./images/snap01715..jpg" width="%" align=middle />
+ 残差模块剪枝的具体流程如下：
+
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/yolo/snap01715..jpg" width="%" align=middle />
 
 首先在残差模块前手动加入参数$\lambda$：
 $$
@@ -168,7 +170,7 @@ $$
 
 式中，$R^{i+1}$ 为第$i$个残差模块的输出，$R^i$为第$i$个残差模块的输入，$F^i (R^i,W^i)$为残差模块的计算函数，$\lambda^i$为加在该残差模块之前的权重参数，如下图所示。
 
- <p align="center"> <img src="./images/resnet.jpg" width="20%" align=middle />
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/yolo/resnet.jpg" width="20%" align=middle />
 
 通过对$\lambda$实现L1正则化对其进行稀疏训练，添加$\lambda$参数正则项之后的loss函数为：
 
@@ -183,7 +185,7 @@ $$
 
 卷积通道剪枝的具体流程如下：
 
- <p align="center"><img src="./images/snap01716..jpg" width="80%" align=middle />
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/yolo/snap01716..jpg" width="80%" align=middle />
 
 在通道剪枝中，用每层卷积层后的BN层的$\gamma$系数作为稀疏训练的对象，BN层的计算公式为：
 
@@ -201,7 +203,7 @@ $$
 
 #### 3 模型检测结果
 
- <p align="center"><img src="./images/snap01735..jpg" width="55%" align=middle />
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/yolo/snap01735..jpg" width="55%" align=middle />
 
 表中的剪枝yolov3-boosting-1模型是进行1次残差模块剪枝1次卷积通道剪枝的结果；剪枝yolov3-boosting-2s模型是进行了1次残差模块剪枝2次卷积通道剪枝的结果。
 
@@ -209,6 +211,6 @@ $$
 模型运行效果：
 
 <center class="half">
-    <img src="./images/0820_00_00_21-00_00_34.gif" width="45%"/>
-    <img src="./images/0820_test_5 00_00_21-00_00_34.gif" width="45%"/>
+    <img src="https://github.com/DRL-CASIA/Perception/blob/master/images/yolo/0820_00_00_21-00_00_34.gif" width="45%"/>
+    <img src="https://github.com/DRL-CASIA/Perception/blob/master/images/yolo/0820_test_5 00_00_21-00_00_34.gif" width="45%"/>
 </center>
