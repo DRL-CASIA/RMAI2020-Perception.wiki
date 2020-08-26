@@ -258,10 +258,6 @@ $$
 
 最后将灯条对中心点的相机坐标系坐标代入Pc=Rcam*Po+Tcam，可得灯条对中心点的世界坐标为Po=R’*(T-Tcam)。
 
-##### 3 运行效果图
-
-<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/position/cal_效果.gif" width="55%" align=middle />
-
 #### 距离预测
 ##### 1 算法流程
 
