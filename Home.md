@@ -332,7 +332,7 @@ MLP方法整体拟合的很好，方差很小，但是神经网络的输出不�
 
 #### 2 传感器数据
 
-<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/kalman/data.PNG" width="55%" align=middle />
+<p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/kalman/data.PNG" width="40%" align=middle />
 
 哨兵以鸟瞰视角观察敌我双方的机器人，且为固定状态，误差相对较小，我们以x方向和y方向误差均为0.2的噪声来构造符合高斯分布的哨兵测量数据，以10%的概率丢失目标。而机器人感知数据相比哨兵增加了更多的不确定性，因为它本身在运动，且视线受障碍物遮挡，不能纵观全局，因此把误差范围设为0.5，且以40%的概率丢失目标。
 
