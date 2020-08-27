@@ -196,11 +196,8 @@ return ![](http://latex.codecogs.com/svg.latex?{X_t})
 
 在通道剪枝中，用每层卷积层后的BN层的​![](http://latex.codecogs.com/svg.latex?{\gamma})系数作为稀疏训练的对象，BN层的计算公式为：
 
-​![](http://latex.codecogs.com/svg.latex?{\hat{z}=\frac{{{z_{in}}-{\mu _B}}}{{\sqrt{\sigma_B^2+\varepsilon}}},{z_{out}}=\gamma\hat{z}+\beta}),
-
-
-
-​![](http://latex.codecogs.com/svg.latex?{{z_{out}}=\gamma\hat{z}+\beta}})
+​![](http://latex.codecogs.com/svg.latex?{\hat{z}}=\frac{{z_{in}}-{\mu_B}}{\sqrt{{\sigma_B^2}+\varepsilon}}),
+​![](http://latex.codecogs.com/svg.latex?{{z_{out}}=\gamma{\hat{z}}+\beta})
 
 对​![](http://latex.codecogs.com/svg.latex?{\gamma})实现L1正则化，对其进行稀疏训练，添加​![](http://latex.codecogs.com/svg.latex?{\gamma})正则项之后的loss函数为：
 
@@ -210,13 +207,13 @@ return ![](http://latex.codecogs.com/svg.latex?{X_t})
 ​![](http://latex.codecogs.com/svg.latex?{\xi{{\left\|\gamma\right\|}_1}})为​![](http://latex.codecogs.com/svg.latex?{\gamma})的L1正则项。
 
 稀疏训练后的​![](http://latex.codecogs.com/svg.latex?{\gamma})值的排序代表其对应通道的重要性排序，根据此排序确定阈值，剪掉小于阈值的​
-![](http://latex.codecogs.com/svg.latex?{\gamma}})对应的卷积通道。此过程可以迭代进行，直到剪到合适的计算量和精度。
+![](http://latex.codecogs.com/svg.latex?{\gamma})对应的卷积通道。此过程可以迭代进行，直到剪到合适的计算量和精度。
 
 #### 3 模型检测结果
 
 <p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/yolo/snap01735..jpg" width="55%" align=middle />
 
-表中的剪枝yolov3-boosting-1模型是进行1次残差模块剪枝1次卷积通道剪枝的结果；剪枝yolov3-boosting-2s模型是进行了1次残差模块剪枝2次卷积通道剪枝的结果。
+表中的剪枝yolov3-boosting-1模型是进行1次残差模块剪枝1次卷积通道剪枝的结果；剪枝yolov3-boosting-2模型是进行了1次残差模块剪枝2次卷积通道剪枝的结果,剪枝yolov3-boosting-3模型是进行了1次残差模块剪枝3次卷积通道剪枝的结果。
 
 
 #### 4 模型运行效果：
