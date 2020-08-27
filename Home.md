@@ -323,7 +323,6 @@ MLP方法整体拟合的很好，方差很小，但是神经网络的输出不�
 
 <p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/pose/运行效果.gif" width="55%" align=middle />
 
-
 ### 基于卡尔曼的多传感器融合
 #### 1 算法流程
 
@@ -343,6 +342,11 @@ MLP方法整体拟合的很好，方差很小，但是神经网络的输出不�
 
 从图中可以看出不同传感器的测量数据不规则的分布在真值周围，通过卡尔曼滤波融合定位系统可以寻找到一条轨迹，与真值有较高的吻合度，滤波后的结果较为平滑且无明显的滞后。
 
+### 软件效果展示
+
+检测结果如下，检测到车辆，颜色标号，位置，角度：
+
+<p align="center"><img src="images/pose/9f74536f81bb33ecfad83b50297a37b4 00_00_00-00_00_30.gif" width="50%" align=center />
 
 
 
