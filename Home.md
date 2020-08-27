@@ -213,7 +213,7 @@ return ![](http://latex.codecogs.com/svg.latex?{X_t})
 
 <p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/yolo/snap01735..jpg" width="55%" align=middle />
 
-表中的剪枝yolov3-boosting-1模型是进行1次残差模块剪枝1次卷积通道剪枝的结果；剪枝yolov3-boosting-2模型是进行了1次残差模块剪枝2次卷积通道剪枝的结果,剪枝yolov3-boosting-3模型是进行了1次残差模块剪枝3次卷积通道剪枝的结果。
+表中的剪枝yolov3-boosting-1模型是进行1次残差模块剪枝1次卷积通道剪枝的结果；剪枝yolov3-boosting-2模型是进行了1次残差模块剪枝2次卷积通道剪枝的结果;剪枝yolov3-boosting-3模型是进行了1次残差模块剪枝3次卷积通道剪枝的结果。
 
 
 #### 4 模型运行效果：
