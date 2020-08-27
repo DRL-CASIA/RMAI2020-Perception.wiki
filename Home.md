@@ -135,6 +135,9 @@ return ![](http://latex.codecogs.com/svg.latex?{X_t})
 <p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/robot_sense_wiki/snap01734..jpg" width="33%" align=middle />
 
 ## 哨兵感知部分
+
+哨兵检测系统包括如下几部分：每个哨兵采集图像经过检测算法，输出装甲板和机器人检测框。输出的装甲板或者机器人经过分类得到机器人颜色和ID号，经过距离解算和距离预测得到机器人在世界坐标下的位置，最后经过位姿估计模型，得到机器人的位姿信息。获得整个哨兵感知得到的机器人的ID，颜色，位姿，位置，信息。2个哨兵和2个机器人的信息经过信息融合模块，输出4个机器人的信息。
+
 ### 检测模型
 #### 1 检测算法流程
 
