@@ -167,24 +167,26 @@ return ![](http://latex.codecogs.com/svg.latex?{X_t})
 
 <p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/yolo/snap01715..jpg" width="%" align=middle />
 
-首先在残差模块前手动加入参数$\lambda$：
-$$
-R^{i+1}=R^i+\lambda^i F^i (R^i,W^i)
-$$
+首先在残差模块前手动加入参数​![](http://latex.codecogs.com/svg.latex?{\lambda})：
+​![](http://latex.codecogs.com/svg.latex?{R^{i+1}=R^i+{\lambda^i}{F^i(R^i,W^i)}})
 
-
-式中，$R^{i+1}$ 为第$i$个残差模块的输出，$R^i$为第$i$个残差模块的输入，$F^i (R^i,W^i)$为残差模块的计算函数，$\lambda^i$为加在该残差模块之前的权重参数，如下图所示。
+式中，​![](http://latex.codecogs.com/svg.latex?{R^{i+1}}) 为第​![](http://latex.codecogs.com/svg.latex?{i})个残差模块的输出，​
+![](http://latex.codecogs.com/svg.latex?{R^i})为第​![](http://latex.codecogs.com/svg.latex?{i})个残差模块的输入，
+​![](http://latex.codecogs.com/svg.latex?{F^i(R^i,W^i)})为残差模块的计算函数，
+​![](http://latex.codecogs.com/svg.latex?{\lambda^i})为加在该残差模块之前的权重参数，如下图所示。
 
 <p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/yolo/resnet.jpg" width="20%" align=middle />
 
-通过对$\lambda$实现L1正则化对其进行稀疏训练，添加$\lambda$参数正则项之后的loss函数为：
+通过对​![](http://latex.codecogs.com/svg.latex?{\lambda})实现L1正则化对其进行稀疏训练，添加
+​![](http://latex.codecogs.com/svg.latex?{\lambda})参数正则项之后的loss函数为：
 
-$$
-L{\rm{ = }}\sum\limits_{(x,y)} {l(f(x,W,\lambda ),y) + \eta {{\left\| \lambda  \right\|}_1}}
-$$
-式中，$l(f(x,W,\lambda ),y)$为加入$\lambda$参数后的loss函数，$ \eta {{\left\| \lambda  \right\|}_1}$为$\lambda$参数的L1正则项。
+​![](http://latex.codecogs.com/svg.latex?{L{\rm{=}}{\sum\limits_{(x,y)}}{l(f(x,W,\lambda),y)+\eta{{\left\|\lambda\right\|}_1}}})
 
-稀疏训练后$\lambda$的排序代表残差模块的重要性排序，根据此顺序确定λ剪枝阈值，剪掉小于阈值的$\lambda$对应的残差模块。
+式中，​![](http://latex.codecogs.com/svg.latex?{l(f(x,W,\lambda),y)})为加入​![](http://latex.codecogs.com/svg.latex?{\lambda})参数后的loss函数，
+​![](http://latex.codecogs.com/svg.latex?{\eta{{\left\|\lambda\right\|}_1}})为​![](http://latex.codecogs.com/svg.latex?{\lambda})参数的L1正则项。
+
+稀疏训练后​![](http://latex.codecogs.com/svg.latex?{\lambda})的排序代表残差模块的重要性排序，根据此顺序确定λ剪枝阈值，剪掉小于阈值的
+​![](http://latex.codecogs.com/svg.latex?{\lambda})对应的残差模块。
 
 ##### 2.2 卷积通道剪枝的具体流程
 
@@ -192,19 +194,23 @@ $$
 
 <p align="center"><img src="https://github.com/DRL-CASIA/Perception/blob/master/images/yolo/snap01716..jpg" width="80%" align=middle />
 
-在通道剪枝中，用每层卷积层后的BN层的$\gamma$系数作为稀疏训练的对象，BN层的计算公式为：
+在通道剪枝中，用每层卷积层后的BN层的​![](http://latex.codecogs.com/svg.latex?{\gamma})系数作为稀疏训练的对象，BN层的计算公式为：
 
-$$
-\hat z = \frac{{{z_{in}} - {\mu _B}}}{{\sqrt {\sigma _B^2 + \varepsilon } }},{z_{out}} = \gamma \hat z + \beta
-$$
-对$\gamma$实现L1正则化，对其进行稀疏训练，添加*$\gamma$*正则项之后的loss函数为：
+​![](http://latex.codecogs.com/svg.latex?{\hat{z}=\frac{{{z_{in}}-{\mu _B}}}{{\sqrt{\sigma_B^2+\varepsilon}}},{z_{out}}=\gamma\hat{z}+\beta}),
 
-$$
-L = \sum\limits_{(x,y)} {l(f(x,W),y) + \xi {{\left\| \gamma  \right\|}_1}}
-$$
-式中，$l(f(x,W),y)$为原始loss函数，$\xi {{\left\| \gamma  \right\|}_1}$为*$\gamma$*的L1正则项。
 
-稀疏训练后的*$\gamma$*值的排序代表其对应通道的重要性排序，根据此排序确定阈值，剪掉小于阈值的$\gamma$对应的卷积通道。此过程可以迭代进行，直到剪到合适的计算量和精度。
+
+​![](http://latex.codecogs.com/svg.latex?{{z_{out}}=\gamma\hat{z}+\beta}})
+
+对​![](http://latex.codecogs.com/svg.latex?{\gamma})实现L1正则化，对其进行稀疏训练，添加​![](http://latex.codecogs.com/svg.latex?{\gamma})正则项之后的loss函数为：
+
+​![](http://latex.codecogs.com/svg.latex?{L=\sum\limits_{(x,y)}{l(f(x,W),y)+\xi{{\left\|\gamma\right\|}_1}}})
+
+式中，​![](http://latex.codecogs.com/svg.latex?{l(f(x,W),y)})为原始loss函数，
+​![](http://latex.codecogs.com/svg.latex?{\xi{{\left\|\gamma\right\|}_1}})为​![](http://latex.codecogs.com/svg.latex?{\gamma})的L1正则项。
+
+稀疏训练后的​![](http://latex.codecogs.com/svg.latex?{\gamma})值的排序代表其对应通道的重要性排序，根据此排序确定阈值，剪掉小于阈值的​
+![](http://latex.codecogs.com/svg.latex?{\gamma}})对应的卷积通道。此过程可以迭代进行，直到剪到合适的计算量和精度。
 
 #### 3 模型检测结果
 
@@ -344,7 +350,7 @@ MLP方法整体拟合的很好，方差很小，但是神经网络的输出不�
 
 ### 软件效果展示
 
-检测结果如下，检测到车辆，颜色标号，位置，角度：
+哨兵检测效果如下：检测框上方第一行显示颜色标号，角度（Pose）第二行显示：位置（x，y)。
 
 <p align="center"><img src="images/pose/9f74536f81bb33ecfad83b50297a37b4 00_00_00-00_00_30.gif" width="50%" align=center />
 
